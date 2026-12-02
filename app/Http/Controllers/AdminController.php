@@ -290,4 +290,27 @@ class AdminController extends Controller
             ]
         );
     }
+
+    public function identity_collisions(Request $request) {
+        $identity = Auth::user();
+        $user_actions = [];
+
+        if ($identity->can('view_collisions', 'App\Models\IdentityCollision')) {
+            $user_actions[] = ["name" => "view_attempted", "label" => "View Attempted Identity", "min" => 1, "max" => 1];
+            $user_actions[] = ["name" => "view_conflicting", "label" => "View Existing Identity", "min" => 1, "max" => 1];
+        }
+        if ($identity->can('manage_collisions', 'App\Models\IdentityCollision')) {
+            $user_actions[] = ["|"];
+            $user_actions[] = ["|"];
+            $user_actions[] = ["name" => "delete", "label" => "Delete Collision", "min" => 1, "type" => "danger"];
+        }
+
+        return view('default.admin', [
+            'page' => 'identity_collisions',
+            'ids' => [],
+            'title' => 'Identity Collisions',
+            'actions' => $user_actions,
+            'help' => 'View identity unique ID collisions and inspect the attempted or existing identity records.'
+        ]);
+    }
 }

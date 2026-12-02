@@ -280,6 +280,28 @@ class Identity extends Authenticatable
         }
     }
 
+    private function buildUniqueIdsMapForIdentity(?int $identityId, array $overrideIds = []): array
+    {
+        $map = [];
+        if (!is_null($identityId)) {
+            $rows = IdentityUniqueID::select('name', 'value')
+                ->where('identity_id', $identityId)
+                ->whereNotNull('value')
+                ->get();
+            foreach ($rows as $row) {
+                $map[$row->name] = $row->value;
+            }
+        }
+        foreach ($overrideIds as $name => $value) {
+            if (is_null($value)) {
+                unset($map[$name]);
+            } else {
+                $map[$name] = $value;
+            }
+        }
+        return $map;
+    }
+
     private function prechecks() {
         if ($this->first_name == '' || $this->last_name == '' || is_null($this->first_name) || is_null($this->last_name)) {
             abort(400,'Identities must have non-empty first and last names');
@@ -324,7 +346,24 @@ class Identity extends Authenticatable
         });
         $collision = $q->first();
         if (!is_null($collision)) {
-            abort(400,'Collision of '.$collision->name.' ('.$collision->value.') with identity ('.$collision->identity_id.')');
+            $message = 'Collision of '.$collision->name.' ('.$collision->value.') with identity ('.$collision->identity_id.')';
+            $attemptedIdentityId = isset($this->id) && !is_null($this->id) ? (int) $this->id : null;
+            $conflictingIdentityId = (int) $collision->identity_id;
+
+            $newUniqueIds = $this->buildUniqueIdsMapForIdentity($attemptedIdentityId, $ids);
+            $existingUniqueIds = $this->buildUniqueIdsMapForIdentity($conflictingIdentityId);
+
+            IdentityCollision::recordCollision(
+                (string) $collision->name,
+                $collision->value,
+                $attemptedIdentityId,
+                $this->first_name,
+                $this->last_name,
+                $conflictingIdentityId,
+                $newUniqueIds,
+                $existingUniqueIds
+            );
+            abort(400, $message);
         }
         return false;
     }
@@ -474,7 +513,7 @@ class Identity extends Authenticatable
             if (is_null($entitlement)) {
                 $new_identity_entitlement = new IdentityEntitlement(['identity_id'=>$identity->id,'entitlement_id'=>$calculated_entitlement_id]);
                 $new_identity_entitlement->save();
-            } else if ((!$entitlement->override || ($identity_entitlement->expire === true && $entitlement->expiration_date->isPast())) && $entitlement->type === 'remove') {
+            } else if ((!$entitlement->override || ($identity_entitlement->expire === true && $identity_entitlement->expiration_date->isPast())) && $entitlement->type === 'remove') {
                 $entitlement->update(['type'=>'add','override'=>false,'expiration_date'=>null,'description'=>null,'override_identity_id'=>null]);
             }
         }

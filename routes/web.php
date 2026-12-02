@@ -12,6 +12,7 @@ use App\Http\Controllers\CASController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\GroupActionQueueController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\IdentityCollisionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,6 +53,7 @@ Route::group(['middleware'=>['custom.auth']], function () {
     Route::get('/reports', [AdminController::class, 'reports'])->middleware('can:view_in_admin,App\Models\Report');
     Route::get('/reports/run/{report}',[ReportController::class,'run_report'])->middleware('can:view_reports,App\Models\Report');
     Route::get('/reports/run2/{report}',[ReportController::class,'run_report2'])->middleware('can:view_reports,App\Models\Report');
+    Route::get('/identity_collisions', [AdminController::class, 'identity_collisions'])->middleware('can:view_in_admin,App\Models\IdentityCollision');
 
     Route::group(['prefix' => 'api'], function () {
         /* Identity Methods */
@@ -161,5 +163,9 @@ Route::group(['middleware'=>['custom.auth']], function () {
         Route::post('/reports',[ReportController::class,'add_report'])->middleware('can:manage_reports,App\Models\Report');
         Route::put('/reports/{report}',[ReportController::class,'update_report'])->middleware('can:manage_reports,App\Models\Report');
         Route::delete('/reports/{report}',[ReportController::class,'delete_report'])->middleware('can:manage_reports,App\Models\Report');
+
+        /* Identity Collisions Methods */
+        Route::get('/identity_collisions', [IdentityCollisionController::class, 'get_all_collisions'])->middleware('can:view_collisions,App\Models\IdentityCollision');
+        Route::delete('/identity_collisions/{collision}', [IdentityCollisionController::class, 'delete_collision'])->middleware('can:manage_collisions,App\Models\IdentityCollision');
     });
 });

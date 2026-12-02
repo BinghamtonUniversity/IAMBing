@@ -41,7 +41,9 @@ class CreatePermissionsTable extends Migration
                 "view_group_action_queue",
                 "manage_group_action_queue",
                 "view_reports",
-                "manage_reports"
+                "manage_reports",
+                'view_collisions',
+                'manage_collisions'
             ]);
             $table->foreign('identity_id')->references('id')->on('identities');
             $table->timestamps();

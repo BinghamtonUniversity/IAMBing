@@ -614,6 +614,14 @@ var manage_identity = function(identity_id) {
                             {
                                 "label": "Manage Reports",
                                 "value": "manage_reports"
+                            },
+                            {
+                                "label": "View Collisions",
+                                "value": "view_collisions"
+                            },
+                            {
+                                "label": "Manage Collisions",
+                                "value": "manage_collisions"
                             }
                         ]
                     }

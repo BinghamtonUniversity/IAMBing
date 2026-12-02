@@ -112,6 +112,9 @@
               @can('view_in_admin',App\Models\Configuration::class)
                   <li class="visible-xs-block @if($page=="configuration") active @endif"><a href="/configuration"><i class="fa fa-cog fa-fw"></i>&nbsp; System Config</a></li>
               @endcan
+              @can('view_in_admin',App\Models\IdentityCollision::class)
+                  <li class="visible-xs-block @if($page=="identity_collisions") active @endif"><a href="/identity_collisions"><i class="fa fa-exclamation-triangle fa-fw"></i>&nbsp; Collisions</a></li>
+              @endcan
               <li class="visible-xs-block"><a href="https://github.com/BinghamtonUniversity/IAMBing/wiki" target="_blank"><i class="fa fa-info fa-fw"></i>&nbsp; View Documentation</a></li>
             </li>
           </ul>
@@ -149,6 +152,9 @@
             @endcan
             @can('view_in_admin',App\Models\Configuration::class)
                 <li class="@if($page=="configuration") active @endif"><a href="/configuration"><i class="fa fa-cog fa-fw"></i>&nbsp; System Config</a></li>
+            @endcan
+            @can('view_in_admin',App\Models\IdentityCollision::class)
+                <li class="@if($page=="identity_collisions") active @endif"><a href="/identity_collisions"><i class="fa fa-exclamation-triangle fa-fw"></i>&nbsp; Collisions</a></li>
             @endcan
             <li><a href="https://github.com/BinghamtonUniversity/IAMBing/wiki" target="_blank"><i class="fa fa-fw fa-info"></i>&nbsp; View Documentation</a></li>
         </ul>
